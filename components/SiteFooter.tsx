@@ -141,18 +141,7 @@ export default function SiteFooter() {
           <p className="text-xs text-white/30">
             © {YEAR} {LEGAL_ENTITY}. All rights reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/risk-disclosure" className="text-xs text-white/30 hover:text-white/60 transition-colors">
-              Risk disclosure
-            </Link>
-            <Link href="/terms" className="text-xs text-white/30 hover:text-white/60 transition-colors">
-              Terms
-            </Link>
-            <Link href="/privacy" className="text-xs text-white/30 hover:text-white/60 transition-colors">
-              Privacy
-            </Link>
-            <span className="text-xs text-white/30">Not financial advice.</span>
-          </div>
+          <span className="text-xs text-white/30">Not financial advice.</span>
         </div>
 
       </div>
