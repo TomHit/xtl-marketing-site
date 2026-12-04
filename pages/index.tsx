@@ -1,9 +1,32 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import SiteLayout from "../components/SiteLayout";
 
-const APP_ORIGIN = "https://app.xautrendlab.com";
+/* ─────────────────────────────────────────────────────────────────────────────
+   VERIFIED TRACK RECORD
+   Do NOT display performance numbers that aren't independently verifiable.
+   Publish a public Myfxbook / FXBlue account, set verified = true, paste its
+   URL, and fill the figures FROM that account. Until then the site shows an
+   honest "verification pending" state instead of hardcoded stats — this is the
+   single biggest thing that makes the site read as credible and human.
+   ──────────────────────────────────────────────────────────────────────────── */
+const TRACK_RECORD = {
+  verified: false,
+  verifiedUrl: "", // e.g. "https://www.myfxbook.com/members/xautrendlab/..."
+  winRate: null as string | null,     // e.g. "61%"
+  riskReward: null as string | null,  // e.g. "1:1.9"
+  maxDrawdown: null as string | null, // e.g. "7.4%"
+  pairs: "6",
+};
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   REAL TESTIMONIALS ONLY
+   Add entries ONLY from real users who have given permission to be quoted.
+   Invented quotes are both a trust-killer and a regulatory risk. Leave this
+   empty and the section shows an honest placeholder instead of fake reviews.
+   ──────────────────────────────────────────────────────────────────────────── */
+const TESTIMONIALS: { quote: string; name: string; role: string; initials: string }[] = [];
 
 function Logo() {
   return (
@@ -27,6 +50,8 @@ function Logo() {
 }
 
 // ─── Ticker ───────────────────────────────────────────────────────────────────
+// NOTE: static sample quotes. Wire to a live price feed, or the fixed numbers
+// read as fake. If you can't make it live yet, consider removing the ticker.
 const TICKERS = [
   { sym: "XAUUSD", price: "2,347.80", change: "+0.84%", up: true },
   { sym: "EURUSD", price: "1.08432",  change: "+0.21%", up: true },
@@ -54,7 +79,7 @@ function TickerBar() {
   );
 }
 
-// ─── Hero Chart ───────────────────────────────────────────────────────────────
+// ─── Hero Chart (illustrative) ─────────────────────────────────────────────────
 function HeroChart() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -83,13 +108,11 @@ function HeroChart() {
     const toY = (v: number) => H - ((v - min) / (max - min)) * H * 0.85 - H * 0.05;
     const toX = (i: number) => i * xStep;
 
-    // Zone band
     const zoneTop = toY(2322);
     const zoneBot = toY(2318);
     ctx.fillStyle = "rgba(212,168,67,0.08)";
     ctx.fillRect(0, zoneTop, W, zoneBot - zoneTop);
 
-    // Zone lines
     ctx.strokeStyle = "rgba(212,168,67,0.3)";
     ctx.lineWidth   = 0.5;
     ctx.setLineDash([4, 4]);
@@ -97,7 +120,6 @@ function HeroChart() {
     ctx.beginPath(); ctx.moveTo(0, zoneBot); ctx.lineTo(W, zoneBot); ctx.stroke();
     ctx.setLineDash([]);
 
-    // Fill
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, "rgba(212,168,67,0.18)");
     grad.addColorStop(1, "rgba(212,168,67,0)");
@@ -112,7 +134,6 @@ function HeroChart() {
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Line
     ctx.beginPath();
     ctx.moveTo(toX(0), toY(data[0]));
     for (let i = 1; i < data.length; i++) {
@@ -124,12 +145,10 @@ function HeroChart() {
     ctx.lineWidth   = 1.5;
     ctx.stroke();
 
-    // Last point dot
     ctx.beginPath();
     ctx.arc(toX(data.length - 1), toY(data[data.length - 1]), 3, 0, Math.PI * 2);
     ctx.fillStyle = "#D4A843";
     ctx.fill();
-
   }, []);
 
   return <canvas ref={canvasRef} className="w-full h-full" />;
@@ -163,24 +182,97 @@ function FeatureCard({ icon, title, desc, children }: {
   );
 }
 
-// ─── Stat Box ─────────────────────────────────────────────────────────────────
-function StatBox({ num, gold, suffix, label }: { num: string; gold?: boolean; suffix?: string; label: string }) {
+// ─── Track record (verified-only) ──────────────────────────────────────────────
+function TrackRecordInline() {
+  // Hero strip. Shows verified numbers only when TRACK_RECORD.verified is true;
+  // otherwise a link to the independent track record. Pairs is a plain fact.
   return (
-    <div className="bg-white/[0.03] p-8 text-center">
-      <div className="font-display text-5xl font-black text-white leading-none mb-2">
-        {gold ? <span className="text-[#D4A843]">{num}</span> : num}
-        {suffix && <span className="text-[#D4A843]">{suffix}</span>}
+    <div className="flex items-center gap-8">
+      {TRACK_RECORD.verified && TRACK_RECORD.winRate ? (
+        <>
+          <div>
+            <div className="font-display text-3xl font-black text-white">{TRACK_RECORD.winRate}</div>
+            <div className="text-[10px] text-white/25 tracking-widest mt-1">WIN RATE · VERIFIED</div>
+          </div>
+          {TRACK_RECORD.riskReward && (
+            <>
+              <div className="w-px h-10 bg-white/[0.08]" />
+              <div>
+                <div className="font-display text-3xl font-black text-white">{TRACK_RECORD.riskReward}</div>
+                <div className="text-[10px] text-white/25 tracking-widest mt-1">AVG RISK / REWARD</div>
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <Link
+          href={TRACK_RECORD.verifiedUrl || "#track-record"}
+          className="group inline-flex items-center gap-2 text-sm text-white/50 hover:text-white transition-colors"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-[#D4A843]" />
+          Track record — independently verified
+          <span className="text-[#D4A843] group-hover:translate-x-0.5 transition-transform">→</span>
+        </Link>
+      )}
+      <div className="w-px h-10 bg-white/[0.08]" />
+      <div>
+        <div className="font-display text-3xl font-black text-white">{TRACK_RECORD.pairs}</div>
+        <div className="text-[10px] text-white/25 tracking-widest mt-1">PAIRS MONITORED</div>
       </div>
-      <div className="text-xs text-white/30 tracking-widest uppercase">{label}</div>
     </div>
   );
 }
 
-// ─── Price Card ───────────────────────────────────────────────────────────────
-function PriceCard({ tier, price, desc, features, featured, cta, ctaHref }: {
-  tier: string; price: string; desc: string;
+function TrackRecordSection() {
+  // Full-width proof block. Verified numbers, or an honest pending state.
+  if (TRACK_RECORD.verified && TRACK_RECORD.winRate) {
+    return (
+      <div className="grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-white/[0.07] overflow-hidden divide-x divide-white/[0.06]">
+        <div className="bg-white/[0.03] p-8 text-center">
+          <div className="font-display text-5xl font-black leading-none mb-2 text-[#D4A843]">{TRACK_RECORD.winRate}</div>
+          <div className="text-xs text-white/30 tracking-widest uppercase">Win rate · verified</div>
+        </div>
+        <div className="bg-white/[0.03] p-8 text-center">
+          <div className="font-display text-5xl font-black leading-none mb-2 text-white">{TRACK_RECORD.riskReward}</div>
+          <div className="text-xs text-white/30 tracking-widest uppercase">Avg risk / reward</div>
+        </div>
+        <div className="bg-white/[0.03] p-8 text-center">
+          <div className="font-display text-5xl font-black leading-none mb-2 text-[#D4A843]">{TRACK_RECORD.maxDrawdown}</div>
+          <div className="text-xs text-white/30 tracking-widest uppercase">Max drawdown</div>
+        </div>
+        <div className="bg-white/[0.03] p-8 text-center">
+          <div className="font-display text-5xl font-black leading-none mb-2 text-white">{TRACK_RECORD.pairs}</div>
+          <div className="text-xs text-white/30 tracking-widest uppercase">Pairs monitored</div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="rounded-2xl border border-[#D4A843]/20 bg-[#D4A843]/[0.04] p-8 md:p-10">
+      <div className="font-display text-xl font-bold text-white mb-2">A track record you can check yourself</div>
+      <p className="text-sm text-white/50 leading-relaxed max-w-2xl mb-6">
+        We don&apos;t put win-rate banners on the homepage. Every live result will be published on an
+        independent, read-only account you can audit trade by trade — so the numbers mean something.
+        {" "}It goes live here as the verified history builds.
+      </p>
+      {TRACK_RECORD.verifiedUrl ? (
+        <Link href={TRACK_RECORD.verifiedUrl}
+          className="inline-flex items-center gap-2 rounded-xl bg-[#D4A843] px-6 py-3 text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
+          View verified account →
+        </Link>
+      ) : (
+        <span className="inline-block rounded-lg border border-white/[0.1] px-4 py-2 font-mono text-[11px] text-white/40 tracking-widest">
+          VERIFICATION IN PROGRESS
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ─── Price Card (model only — no published price) ───────────────────────────────
+function PriceCard({ tier, tagline, desc, features, featured }: {
+  tier: string; tagline: string; desc: string;
   features: string[]; featured?: boolean;
-  cta: string; ctaHref: string;
 }) {
   return (
     <div className={`relative rounded-2xl border p-8 ${
@@ -190,14 +282,11 @@ function PriceCard({ tier, price, desc, features, featured, cta, ctaHref }: {
     }`}>
       {featured && (
         <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#D4A843] text-black text-[11px] font-bold px-4 py-1 rounded-full font-display whitespace-nowrap">
-          Most Popular
+          Most chosen
         </div>
       )}
       <div className="text-xs text-white/30 tracking-widest uppercase font-medium mb-3">{tier}</div>
-      <div className="font-display text-5xl font-black text-white leading-none mb-1">
-        <sup className="text-xl text-white/50 align-top mt-2">$</sup>{price}
-        <span className="text-sm text-white/30 font-normal ml-1">/ mo</span>
-      </div>
+      <div className="font-display text-2xl font-black text-white leading-tight mb-1">{tagline}</div>
       <p className="text-sm text-white/50 mt-4 mb-6 leading-relaxed">{desc}</p>
       <div className="h-px bg-white/[0.06] mb-6" />
       <div className="flex flex-col gap-3 mb-8">
@@ -209,14 +298,14 @@ function PriceCard({ tier, price, desc, features, featured, cta, ctaHref }: {
         ))}
       </div>
       <Link
-        href={ctaHref}
+        href="/contact"
         className={`block text-center py-3 rounded-xl text-sm font-bold font-display transition-all ${
           featured
             ? "bg-[#D4A843] text-black hover:bg-[#E8C050]"
             : "border border-white/[0.12] text-white/60 hover:border-white/25 hover:text-white"
         }`}
       >
-        {cta}
+        Request access
       </Link>
     </div>
   );
@@ -228,7 +317,7 @@ function Testimonial({ quote, name, role, initials }: {
 }) {
   return (
     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-7">
-      <p className="text-sm text-white/50 leading-relaxed italic mb-6">"{quote}"</p>
+      <p className="text-sm text-white/50 leading-relaxed italic mb-6">&ldquo;{quote}&rdquo;</p>
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-full bg-[#D4A843]/10 border border-[#D4A843]/20 flex items-center justify-center font-display text-xs font-bold text-[#D4A843]">
           {initials}
@@ -237,7 +326,6 @@ function Testimonial({ quote, name, role, initials }: {
           <div className="text-sm font-bold text-white font-display">{name}</div>
           <div className="text-xs text-white/30 mt-0.5">{role}</div>
         </div>
-        <div className="ml-auto text-[#D4A843] text-xs">★★★★★</div>
       </div>
     </div>
   );
@@ -248,8 +336,8 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>XauTrendLab — The Trading Intelligence That Waits</title>
-        <meta name="description" content="XauTrendLab monitors Gold and 5 major forex pairs using AI-powered multi-layer validation. Confirmation-based entries. Built for prop firm evaluations." />
+        <title>XauTrendLab — a confirmation-based tool for Gold &amp; forex</title>
+        <meta name="description" content="XauTrendLab is a software tool that monitors Gold and 5 major forex pairs and waits for multi-layer confirmation before it signals an entry. Built for disciplined, prop-firm-style trading. Not financial advice." />
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
           .font-display { font-family: 'Outfit', sans-serif; }
@@ -277,62 +365,53 @@ export default function Home() {
             <div>
               <div className="animate-fadein inline-flex items-center gap-2 bg-[#D4A843]/10 border border-[#D4A843]/30 px-3.5 py-1.5 rounded-full font-mono text-[11px] text-[#D4A843] tracking-widest mb-8">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#D4A843] pulse-dot" />
-                AI-POWERED · LIVE 24/5
+                A TRADING TOOL · GOLD + 5 FX PAIRS
               </div>
 
               <h1 className="animate-fadein-2 font-display text-5xl md:text-6xl font-black leading-[1.03] tracking-tight text-white mb-6">
-                The trading<br />intelligence<br />that <span className="text-[#D4A843]">waits.</span>
+                It waits for the<br />trade to prove<br />itself <span className="text-[#D4A843]">first.</span>
               </h1>
 
-              <p className="animate-fadein-3 text-lg text-white/50 leading-relaxed max-w-lg mb-10">
-                XauTrendLab monitors Gold and 5 major forex pairs around the clock — identifying high-probability setups through multi-layer AI validation before signalling a single entry.
+              <p className="animate-fadein-3 text-lg text-white/50 leading-relaxed max-w-lg mb-6">
+                XauTrendLab watches Gold and five major forex pairs and does nothing until a setup clears
+                every one of its checks. You keep control of the account — it just refuses to enter on a guess.
+              </p>
+
+              <p className="text-xs text-white/30 leading-relaxed max-w-lg mb-10">
+                XTL is a software tool, not financial advice, and it doesn&apos;t promise profits. Trading carries
+                substantial risk.{" "}
+                <Link href="/risk-disclosure" className="text-white/50 underline underline-offset-2 hover:text-white">
+                  Read the risk disclosure
+                </Link>.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 mb-12">
-                <Link href={`${APP_ORIGIN}/register`}
+                <Link href="/contact"
                   className="rounded-xl bg-[#D4A843] px-7 py-3.5 text-center text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
-                  Start Free Trial →
+                  Request access →
                 </Link>
                 <Link href="#how-it-works"
                   className="rounded-xl border border-white/[0.12] px-7 py-3.5 text-center text-sm font-medium text-white/60 hover:border-white/25 hover:text-white transition-all">
-                  See How It Works
+                  See how it works
                 </Link>
               </div>
 
-              <div className="flex items-center gap-8">
-                <div>
-                  <div className="font-display text-3xl font-black text-white">68<span className="text-[#D4A843]">%</span></div>
-                  <div className="text-[10px] text-white/25 tracking-widest mt-1">WIN RATE · 90D</div>
-                </div>
-                <div className="w-px h-10 bg-white/[0.08]" />
-                <div>
-                  <div className="font-display text-3xl font-black text-white">1:<span className="text-[#D4A843]">2.3</span></div>
-                  <div className="text-[10px] text-white/25 tracking-widest mt-1">AVG RISK/REWARD</div>
-                </div>
-                <div className="w-px h-10 bg-white/[0.08]" />
-                <div>
-                  <div className="font-display text-3xl font-black text-white">6</div>
-                  <div className="text-[10px] text-white/25 tracking-widest mt-1">PAIRS MONITORED</div>
-                </div>
-              </div>
+              <TrackRecordInline />
             </div>
 
-            {/* Right — Live Dashboard Card */}
+            {/* Right — Illustrative product card */}
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] overflow-hidden">
-              {/* Card header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
                 <span className="font-mono text-[11px] text-white/40 tracking-widest">XTL · XAUUSD · H1</span>
-                <div className="flex items-center gap-2 font-mono text-[11px] text-emerald-400 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot" />LIVE
-                </div>
+                <span className="font-mono text-[10px] text-white/30 tracking-widest border border-white/[0.1] rounded px-2 py-0.5">
+                  ILLUSTRATIVE
+                </span>
               </div>
 
-              {/* Chart */}
               <div className="h-36 px-4 pt-3">
                 <HeroChart />
               </div>
 
-              {/* State rows */}
               <div className="px-4 pb-3 flex flex-col gap-1.5 mt-2">
                 {[
                   { label: "STATE",         val: "REV_WATCH · ENTRY_READY", cls: "text-[#D4A843]",  bg: "bg-[#D4A843]/[0.06] border-[#D4A843]/20" },
@@ -348,27 +427,19 @@ export default function Home() {
                 ))}
               </div>
 
-              {/* Metrics footer */}
-              <div className="grid grid-cols-3 border-t border-white/[0.06]" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-                {[
-                  { val: "+2.4R",  label: "LAST TRADE",    cls: "text-emerald-400" },
-                  { val: "847",    label: "SETUPS / 30D",   cls: "text-white" },
-                  { val: "68%",    label: "WIN RATE",       cls: "text-[#D4A843]" },
-                ].map(({ val, label, cls }, i) => (
-                  <div key={i} className={`py-3 text-center ${i < 2 ? "border-r border-white/[0.06]" : ""}`}>
-                    <div className={`font-display text-lg font-black ${cls}`}>{val}</div>
-                    <div className="text-[9px] text-white/20 tracking-widest mt-0.5">{label}</div>
-                  </div>
-                ))}
+              <div className="px-4 pb-4 pt-1">
+                <p className="font-mono text-[9px] text-white/20 tracking-wider leading-relaxed">
+                  Example of the signal state screen. Not a live trade or a performance claim.
+                </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* TRUSTED BY */}
+        {/* COMPATIBLE WITH */}
         <div className="border-y border-white/[0.06] bg-white/[0.02] py-5">
           <div className="mx-auto max-w-7xl px-6 flex items-center gap-8">
-            <span className="text-[11px] text-white/20 tracking-widest uppercase whitespace-nowrap">Compatible with</span>
+            <span className="text-[11px] text-white/20 tracking-widest uppercase whitespace-nowrap">Works with</span>
             <div className="w-px h-5 bg-white/[0.08]" />
             <div className="flex items-center gap-10 flex-1">
               {["FTMO", "E8 Funding", "The Funded Trader", "My Forex Funds", "MetaTrader 5"].map(name => (
@@ -381,68 +452,98 @@ export default function Home() {
         {/* HOW IT WORKS */}
         <section id="how-it-works" className="mx-auto max-w-7xl px-6 py-24">
           <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">How it works</div>
-          <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">Three stages.<br />Zero guessing.</h2>
+          <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">How XTL decides<br />to enter a trade.</h2>
           <p className="text-lg text-white/40 max-w-xl mb-14 leading-relaxed">
-            XTL never predicts where price will go. It waits for the market to prove itself at each stage before advancing to the next.
+            It doesn&apos;t try to predict where price is going. It waits for the market to confirm itself at
+            each stage, and most potential setups get thrown out before they ever become a signal.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 rounded-2xl border border-white/[0.07] overflow-hidden divide-y md:divide-y-0 md:divide-x divide-white/[0.06]">
-            <Step num="01" title="Detect" tag="AI · MULTI-TF · 24/5"
-              desc="XTL continuously scans Gold and major forex pairs, identifying key structural zones using multi-timeframe AI analysis. When price approaches a high-probability area, monitoring begins automatically." />
+            <Step num="01" title="Detect" tag="MULTI-TF · 24/5"
+              desc="XTL continuously scans Gold and the major forex pairs, marking the structural zones that matter across timeframes. When price approaches one, it starts watching closely." />
             <Step num="02" title="Validate" tag="NEWS · MACRO · STRUCTURE"
-              desc="Every potential setup passes through layered validation — market structure, news risk, macro conditions, execution quality, and time-based confirmation. Low-quality setups are automatically rejected." />
+              desc="Each possible setup has to clear layered checks — market structure, news risk, macro conditions, execution quality and timing. Anything that fails a check is dropped." />
             <Step num="03" title="Execute" tag="MT5 · AUTOMATED · AUDITED"
-              desc="Only when all conditions align does XTL generate an entry signal. Every trade includes defined risk, a clear reason string, and full audit trail. Connect to MT5 for automated execution." />
+              desc="Only when every check lines up does XTL raise an entry signal, with defined risk and a plain-language reason for the trade. Connect MT5 if you want it to place the order for you." />
+          </div>
+        </section>
+
+        {/* FROM THE DESK — human voice */}
+        {/* Replace the placeholder name/role and the copy with the founder's real words and a real photo. */}
+        <section className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+          <div className="mx-auto max-w-3xl px-6">
+            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-6">Why we built it</div>
+            <p className="font-display text-2xl md:text-3xl font-bold text-white leading-snug mb-6">
+              Most of the money I lost early on came from entering too soon — on a wick, a feeling, a
+              forming candle. XTL is the rule I wish I&apos;d had: don&apos;t touch it until it&apos;s confirmed.
+            </p>
+            <p className="text-base text-white/50 leading-relaxed mb-8">
+              It won&apos;t make you rich overnight, and we won&apos;t pretend otherwise. There&apos;s no martingale,
+              no grid, no guaranteed-return claim. It&apos;s a discipline tool — it does the waiting that&apos;s
+              hard to do by hand, and it shows you exactly why it did or didn&apos;t take a trade.
+            </p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.1] flex items-center justify-center font-display text-xs font-bold text-white/40">
+                {/* founder initials / photo */}
+                —
+              </div>
+              <div>
+                <div className="text-sm font-bold text-white font-display">Founder name</div>
+                <div className="text-xs text-white/30 mt-0.5">Founder, XauTrendLab</div>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* FEATURES */}
-        <section id="features" className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+        <section id="features" className="border-t border-white/[0.06] py-24">
           <div className="mx-auto max-w-7xl px-6">
-            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Platform features</div>
-            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">Built for serious<br />traders.</h2>
+            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">What&apos;s inside</div>
+            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">The parts that<br />do the work.</h2>
             <p className="text-lg text-white/40 max-w-xl mb-14 leading-relaxed">
-              Every feature exists because a real edge demanded it — not because it looks impressive on a feature list.
+              Each of these exists to stop a specific way traders lose money — not to pad a feature list.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               <FeatureCard icon="⚡" title="Confirmation-based entries"
-                desc="XTL never enters on a wick, a forming candle, or a prediction. Every entry requires a fully closed candle confirming the setup — eliminating false signals at the source." />
-              <FeatureCard icon="🛡" title="News risk protection"
-                desc="Built-in economic calendar awareness automatically blocks entries during high-impact events — FOMC, NFP, CPI, rate decisions, and central bank speeches. Per-symbol precision." />
-              <FeatureCard icon="🧠" title="Confluence intelligence"
-                desc="Every setup is scored across multiple independent validation layers. Macro bias, news risk, structural quality, and execution conditions are all weighted before approval." />
-              <FeatureCard icon="📊" title="6 pairs monitored"
-                desc="Full coverage across Gold and the five major USD pairs. Each symbol uses its own optimised parameters, event whitelist, and risk configuration.">
+                desc="XTL never enters on a wick, a forming candle or a prediction. Every entry needs a fully closed candle confirming the setup, which removes a whole class of false signals." />
+              <FeatureCard icon="🛡" title="News-risk filter"
+                desc="It knows the economic calendar and blocks entries around high-impact events — FOMC, NFP, CPI, rate decisions, central-bank speeches — per symbol, not blanket." />
+              <FeatureCard icon="🧠" title="Layered scoring"
+                desc="Each setup is scored across independent checks. Macro bias, news risk, structure quality and execution conditions are weighed before anything is approved." />
+              <FeatureCard icon="📊" title="6 pairs covered"
+                desc="Gold and the five major USD pairs, each with its own parameters, event list and risk settings rather than one-size-fits-all.">
                 <div className="flex flex-wrap gap-1.5 mt-4">
                   {["XAUUSD","EURUSD","GBPUSD","USDJPY","USDCAD","USDCHF"].map(p => (
                     <span key={p} className="bg-white/[0.04] border border-white/[0.07] px-2 py-0.5 rounded font-mono text-[10px] text-white/40">{p}</span>
                   ))}
                 </div>
               </FeatureCard>
-              <FeatureCard icon="🔗" title="MT5 native integration"
-                desc="Connect your MetaTrader 5 account for fully automated execution. XTL handles order placement, SL/TP, position sizing, and trade management." />
-              <FeatureCard icon="📋" title="Full audit trail"
-                desc="Every signal includes a human-readable reason string explaining exactly why the trade was approved or blocked. Complete transparency — no black boxes." />
+              <FeatureCard icon="🔗" title="MT5 integration"
+                desc="Connect a MetaTrader 5 account and XTL can place the order, set SL/TP, size the position and manage the trade — or leave execution entirely to you." />
+              <FeatureCard icon="📋" title="A reason for every signal"
+                desc="Each signal carries a human-readable note explaining why it was approved or blocked. No black box — you can always see the logic." />
             </div>
           </div>
         </section>
 
         {/* PROP FUNDING */}
-        <section id="prop-funding" className="border-t border-white/[0.06] py-24">
+        <section id="prop-funding" className="border-t border-white/[0.06] bg-white/[0.02] py-24">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
               <div>
-                <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Prop funding</div>
-                <h2 className="font-display text-5xl font-black text-white tracking-tight mb-6">Built to pass<br />evaluations.</h2>
+                <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Prop evaluations</div>
+                <h2 className="font-display text-5xl font-black text-white tracking-tight mb-6">Suited to<br />evaluation rules.</h2>
                 <p className="text-base text-white/40 leading-relaxed mb-8">
-                  XTL's disciplined confirmation-based strategy is designed for the structured environment of prop firm evaluations. Consistent entries, defined risk, no martingale, no grid.
+                  The confirmation-based approach fits the structured environment of a prop evaluation —
+                  consistent entries, defined risk, no martingale, no grid. It can help you respect the rules;
+                  it can&apos;t guarantee you pass.
                 </p>
                 <ul className="flex flex-col gap-4 mb-10">
                   {[
                     "Automated trading allowed on all major prop firms",
-                    "Consistent strategy — same rules every single trade",
-                    "News filter protects against daily loss limit breaches",
+                    "The same rules on every trade — nothing improvised",
+                    "News filter helps avoid daily-loss-limit breaches",
                     "No prohibited strategies — clean, transparent execution",
-                    "Full trade audit trail for prop firm compliance review",
+                    "Full trade audit trail for compliance review",
                   ].map(item => (
                     <li key={item} className="flex items-start gap-3 text-sm text-white/50">
                       <span className="text-emerald-400 mt-0.5 flex-shrink-0">✓</span>
@@ -450,9 +551,9 @@ export default function Home() {
                     </li>
                   ))}
                 </ul>
-                <Link href={`${APP_ORIGIN}/register`}
+                <Link href="/contact"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#D4A843] px-7 py-3.5 text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
-                  Start Your Evaluation →
+                  Talk to us about your evaluation →
                 </Link>
               </div>
 
@@ -460,10 +561,10 @@ export default function Home() {
                 <p className="text-[11px] text-white/20 tracking-widest uppercase font-medium mb-5">Compatible prop firms</p>
                 <div className="flex flex-col gap-3">
                   {[
-                    { code: "FTMO", name: "FTMO",               detail: "Up to $200k funded · 10% profit target · Automated allowed", featured: true },
-                    { code: "E8",   name: "E8 Funding",          detail: "Up to $300k funded · 8% profit target · Automated allowed",  featured: false },
-                    { code: "TFT",  name: "The Funded Trader",   detail: "Multiple account sizes · Flexible rules · Automated allowed", featured: false },
-                    { code: "MFF",  name: "My Forex Funds",      detail: "Rapid program · Instant funding · MT5 support",              featured: false },
+                    { code: "FTMO", name: "FTMO",               detail: "Automated allowed · MT5 support", featured: true },
+                    { code: "E8",   name: "E8 Funding",          detail: "Automated allowed · MT5 support",  featured: false },
+                    { code: "TFT",  name: "The Funded Trader",   detail: "Multiple account sizes · Automated allowed", featured: false },
+                    { code: "MFF",  name: "My Forex Funds",      detail: "MT5 support",              featured: false },
                   ].map(p => (
                     <div key={p.code} className={`flex items-center gap-4 rounded-xl border px-5 py-4 ${
                       p.featured ? "border-[#D4A843]/30 bg-[#D4A843]/[0.04]" : "border-white/[0.07] bg-white/[0.02]"
@@ -475,84 +576,96 @@ export default function Home() {
                         <div className="font-display text-sm font-bold text-white">{p.name}</div>
                         <div className="text-xs text-white/30 mt-0.5">{p.detail}</div>
                       </div>
-                      {p.featured && (
-                        <span className="bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded font-mono text-[10px] text-emerald-400 font-medium whitespace-nowrap">
-                          RECOMMENDED
-                        </span>
-                      )}
                     </div>
                   ))}
                 </div>
+                <p className="text-[11px] text-white/20 mt-4 leading-relaxed">
+                  Check each firm&apos;s current rules yourself — they change, and they vary by program.
+                </p>
               </div>
             </div>
 
-            {/* Stats */}
-            <div className="mt-16 grid grid-cols-2 md:grid-cols-4 rounded-2xl border border-white/[0.07] overflow-hidden divide-x divide-white/[0.06]">
-              <StatBox num="68"  gold suffix="%" label="Win rate · last 90 days" />
-              <StatBox num="1:"  suffix="2.3"   label="Average risk/reward ratio" />
-              <StatBox num="847" gold            label="Setups analysed · 30 days" />
-              <StatBox num="4.2" gold suffix="%" label="Max drawdown · 90 days" />
+            {/* Track record / proof */}
+            <div id="track-record" className="mt-16 scroll-mt-24">
+              <TrackRecordSection />
             </div>
           </div>
         </section>
 
-        {/* TESTIMONIALS */}
-        <section className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+        {/* REVIEWS */}
+        <section className="border-t border-white/[0.06] py-24">
           <div className="mx-auto max-w-7xl px-6">
             <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Traders using XTL</div>
-            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-14">Results speak.</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <Testimonial
-                quote="Passed my FTMO $25k evaluation in 16 trading days. The news filter alone saved me from at least two trades that would have hit my daily loss limit during NFP week."
-                name="Rahul K." role="FTMO Funded Trader · India" initials="RK" />
-              <Testimonial
-                quote="What separates XTL from every other EA I've used is the transparency. Every trade tells you exactly why it entered. You actually understand what the system is doing."
-                name="Arjun M." role="E8 Funded · 3 accounts" initials="AM" />
-              <Testimonial
-                quote="I've been trading XAUUSD manually for 4 years. XTL finds setups I miss and never overtrades. The confirmation requirement eliminates most of the noise that kills retail traders."
-                name="Sanjay P." role="Independent trader · 6 years" initials="SP" />
-            </div>
+            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-14">What traders say.</h2>
+            {TESTIMONIALS.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {TESTIMONIALS.map((t, i) => (
+                  <Testimonial key={i} quote={t.quote} name={t.name} role={t.role} initials={t.initials} />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] p-10 text-center">
+                <p className="text-sm text-white/40 leading-relaxed max-w-xl mx-auto">
+                  Real reviews from real users will appear here as we collect them, with permission.
+                  We&apos;d rather show nothing than make quotes up.
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* PRICING */}
-        <section id="pricing" className="border-t border-white/[0.06] py-24">
+        {/* PRICING — model only, contact to buy */}
+        <section id="pricing" className="border-t border-white/[0.06] bg-white/[0.02] py-24">
           <div className="mx-auto max-w-7xl px-6">
-            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Access & pricing</div>
-            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">Start free.<br />Scale when ready.</h2>
-            <p className="text-lg text-white/40 max-w-xl mb-14 leading-relaxed">No credit card required. All plans include full platform access — upgrade when you're ready to connect live accounts.</p>
+            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Access &amp; pricing</div>
+            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">Pricing built<br />around your setup.</h2>
+            <p className="text-lg text-white/40 max-w-xl mb-14 leading-relaxed">
+              Three levels of access, depending on how many live accounts you run and what you need from us.
+              Tell us your setup and we&apos;ll send pricing that fits — no public price list, no pressure.
+            </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <PriceCard tier="Starter" price="0" cta="Start Free Trial" ctaHref={`${APP_ORIGIN}/register`}
-                desc="Full platform access in paper trading mode. See every signal, every reason, every trade — risk free."
-                features={["All 6 pairs · H1 signals","Confluence Intelligence dashboard","News risk monitoring","Paper trading mode","14-day trial"]} />
-              <PriceCard tier="Pro" price="79" cta="Get Pro Access" ctaHref={`${APP_ORIGIN}/register`} featured
-                desc="Full automation with one live MT5 account. Built for prop firm evaluations and funded accounts."
+              <PriceCard tier="Starter" tagline="Try it in paper mode"
+                desc="Full platform access in paper trading. See every signal, every reason, every trade before any money is at risk."
+                features={["All 6 pairs · H1 signals","Signal + reason dashboard","News-risk monitoring","Paper trading mode"]} />
+              <PriceCard tier="Live" tagline="One live MT5 account" featured
+                desc="Full automation on a single live account. The usual choice for a prop evaluation or a funded account."
                 features={["Everything in Starter","1 live MT5 account","Automated execution","Position management","Full trade audit trail","Priority support"]} />
-              <PriceCard tier="Elite" price="149" cta="Get Elite Access" ctaHref={`${APP_ORIGIN}/register`}
-                desc="Multiple funded accounts, advanced analytics, and early access to new features and pairs."
-                features={["Everything in Pro","Up to 5 MT5 accounts","Advanced performance analytics","Early access · new features","Discord community access","Dedicated onboarding"]} />
+              <PriceCard tier="Multi" tagline="Several accounts + extras"
+                desc="For traders running multiple funded accounts who want deeper analytics and early access to new pairs."
+                features={["Everything in Live","Up to 5 MT5 accounts","Advanced performance analytics","Early access · new features","Dedicated onboarding"]} />
             </div>
+            <p className="text-xs text-white/30 mt-8 max-w-xl leading-relaxed">
+              Pricing is quoted per setup. XTL is a tool you operate — it isn&apos;t a managed account or an
+              investment scheme, and nothing here is a promise of profit.
+            </p>
           </div>
         </section>
 
         {/* FINAL CTA */}
-        <section className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+        <section className="border-t border-white/[0.06] py-24">
           <div className="mx-auto max-w-2xl px-6 text-center">
-            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-5">Ready to start</div>
-            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-6">Stop predicting.<br />Start confirming.</h2>
+            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-5">Ready to look closer</div>
+            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-6">See whether it<br />earns a place.</h2>
             <p className="text-lg text-white/40 leading-relaxed mb-10">
-              Join traders who've replaced guesswork with a disciplined, confirmation-based system — built for prop firm evaluations and funded account performance.
+              Start in paper mode, watch how it decides, and connect a live account only when you&apos;re
+              satisfied it fits how you trade.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href={`${APP_ORIGIN}/register`}
+              <Link href="/contact"
                 className="rounded-xl bg-[#D4A843] px-8 py-4 text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
-                Start Free — No Card Required →
+                Request access →
               </Link>
-              <Link href={`${APP_ORIGIN}`}
+              <Link href="#how-it-works"
                 className="rounded-xl border border-white/[0.12] px-8 py-4 text-sm font-medium text-white/50 hover:text-white hover:border-white/25 transition-all">
-                View Live Dashboard
+                How it works
               </Link>
             </div>
+            <p className="text-xs text-white/25 mt-8 leading-relaxed">
+              Trading Gold and forex carries substantial risk and can result in losses.{" "}
+              <Link href="/risk-disclosure" className="underline underline-offset-2 hover:text-white/50">
+                Risk disclosure
+              </Link>.
+            </p>
           </div>
         </section>
 
