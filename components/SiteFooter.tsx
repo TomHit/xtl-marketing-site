@@ -30,6 +30,7 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
     heading: "Company",
     links: [
       { label: "About", href: "/about" },
+      { label: "Partners", href: "/partners" },
       { label: "Contact", href: "/contact" },
       { label: "Request access", href: "/contact" },
     ],
@@ -92,7 +93,7 @@ export default function SiteFooter() {
               </span>
             </div>
             <p className="text-sm text-white/45 leading-relaxed max-w-xs mb-6">
-              A confirmation-based trading tool for Gold and the major forex pairs.
+              A confirmation-based trading platform for Gold and the major forex pairs.
               It waits for each setup to prove itself — you stay in control of the account.
             </p>
             <a

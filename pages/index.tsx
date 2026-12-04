@@ -636,6 +636,40 @@ export default function Home() {
           </div>
         </section>
 
+        {/* FOR PARTNERS (B2B) */}
+        <section className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">For brokers &amp; prop firms</div>
+                <h2 className="font-display text-4xl md:text-5xl font-black text-white tracking-tight mb-5">Offer XTL inside<br />your own platform.</h2>
+                <p className="text-lg text-white/40 leading-relaxed mb-8 max-w-xl">
+                  Embed XTL&apos;s confirmation-based signals and analytics in your broker or prop-firm platform to keep
+                  traders engaged and active — white-label or via API, across MT5, cTrader and TradingView. We build
+                  the engine; you ship it under your brand.
+                </p>
+                <Link href="/partners"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#D4A843] px-7 py-3.5 text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
+                  Explore partnerships →
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { t: "White-label", d: "Your brand, our engine" },
+                  { t: "API access", d: "Signals + analytics, programmatic" },
+                  { t: "Embedded widgets", d: "Drop into your existing UI" },
+                  { t: "Engagement & retention", d: "Keep traders active" },
+                ].map((x) => (
+                  <div key={x.t} className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-5">
+                    <div className="font-display text-sm font-bold text-white mb-1">{x.t}</div>
+                    <div className="text-xs text-white/40 leading-relaxed">{x.d}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* FINAL CTA */}
         <section className="border-t border-white/[0.06] py-24">
           <div className="mx-auto max-w-2xl px-6 text-center">
