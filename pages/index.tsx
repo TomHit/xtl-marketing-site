@@ -336,8 +336,8 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>XauTrendLab — a confirmation-based tool for Gold &amp; forex</title>
-        <meta name="description" content="XauTrendLab is a software tool that monitors Gold and 5 major forex pairs and waits for multi-layer confirmation before it signals an entry. Built for disciplined, prop-firm-style trading. Not financial advice." />
+        <title>XauTrendLab — a confirmation-based platform for Gold &amp; forex</title>
+        <meta name="description" content="XauTrendLab is a software platform that monitors Gold and 5 major forex pairs and waits for multi-layer confirmation before it signals an entry. Built for disciplined, prop-firm-style trading. Not financial advice." />
         <style>{`
           @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
           .font-display { font-family: 'Outfit', sans-serif; }
@@ -363,11 +363,6 @@ export default function Home() {
 
             {/* Left */}
             <div>
-              <div className="animate-fadein inline-flex items-center gap-2 bg-[#D4A843]/10 border border-[#D4A843]/30 px-3.5 py-1.5 rounded-full font-mono text-[11px] text-[#D4A843] tracking-widest mb-8">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#D4A843] pulse-dot" />
-                A TRADING TOOL · GOLD + 5 FX PAIRS
-              </div>
-
               <h1 className="animate-fadein-2 font-display text-5xl md:text-6xl font-black leading-[1.03] tracking-tight text-white mb-6">
                 It waits for the<br />trade to prove<br />itself <span className="text-[#D4A843]">first.</span>
               </h1>
@@ -378,7 +373,7 @@ export default function Home() {
               </p>
 
               <p className="text-xs text-white/30 leading-relaxed max-w-lg mb-10">
-                XTL is a software tool, not financial advice, and it doesn&apos;t promise profits. Trading carries
+                XTL is a software platform, not financial advice, and it doesn&apos;t promise profits. Trading carries
                 substantial risk.{" "}
                 <Link href="/risk-disclosure" className="text-white/50 underline underline-offset-2 hover:text-white">
                   Read the risk disclosure
@@ -478,7 +473,7 @@ export default function Home() {
             </p>
             <p className="text-base text-white/50 leading-relaxed mb-8">
               It won&apos;t make you rich overnight, and we won&apos;t pretend otherwise. There&apos;s no martingale,
-              no grid, no guaranteed-return claim. It&apos;s a discipline tool — it does the waiting that&apos;s
+              no grid, no guaranteed-return claim. It&apos;s a discipline-first platform — it does the waiting that&apos;s
               hard to do by hand, and it shows you exactly why it did or didn&apos;t take a trade.
             </p>
             <div className="flex items-center gap-3">
@@ -635,7 +630,7 @@ export default function Home() {
                 features={["Everything in Live","Up to 5 MT5 accounts","Advanced performance analytics","Early access · new features","Dedicated onboarding"]} />
             </div>
             <p className="text-xs text-white/30 mt-8 max-w-xl leading-relaxed">
-              Pricing is quoted per setup. XTL is a tool you operate — it isn&apos;t a managed account or an
+              Pricing is quoted per setup. XTL is a platform you operate — it isn&apos;t a managed account or an
               investment scheme, and nothing here is a promise of profit.
             </p>
           </div>
