@@ -2,6 +2,12 @@ import Head from "next/head";
 import Link from "next/link";
 import SiteLayout from "../../components/SiteLayout";
 
+const PILLARS = [
+  { t: "Direction & context", d: "A clear directional view with the context behind it, so you understand the setup — not just a buy/sell label." },
+  { t: "Execution guidance", d: "Suggested entry logic and trade-management framing, not blind buy/sell spam." },
+  { t: "Risk-first by design", d: "Signals are built to be used with risk controls. You stay in charge of sizing and stops." },
+];
+
 export default function OfferingSignals() {
   return (
     <>
@@ -9,84 +15,133 @@ export default function OfferingSignals() {
         <title>Signals — XauTrendLab</title>
         <meta
           name="description"
-          content="Signals in XTL: AI-powered trade ideas with clear direction and structured context for manual or assisted execution."
+          content="Signals in XTL: structured trade ideas with clear direction and context, built for discretionary traders who make the final call. A software platform, not financial advice."
         />
+        <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+          .font-display { font-family: 'Outfit', sans-serif; }
+        `}</style>
       </Head>
 
-      <SiteLayout
-        title="Signals"
-        subtitle="AI-powered trade ideas with clear direction and structured context—built for discretionary trading."
-      >
-        <section className="mx-auto max-w-6xl px-6 pb-16">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-8 md:p-10">
-            <h2 className="text-xl font-semibold md:text-2xl">What you get</h2>
-            <p className="mt-3 max-w-3xl text-white/70">
-              Signals are designed for traders who want guidance but still prefer to make the final
-              decision. XTL presents a clean, structured view so you can execute confidently.
+      <SiteLayout>
+
+        {/* ── HERO ── */}
+        <section className="mx-auto max-w-7xl px-6 pt-20 pb-12">
+          <div className="max-w-3xl">
+            <Link href="/offerings" className="font-mono text-[11px] text-white/35 hover:text-white/70 tracking-widest uppercase transition-colors">
+              ← All offerings
+            </Link>
+            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mt-5 mb-4">Signals · Discretionary</div>
+            <h1 className="font-display text-4xl md:text-6xl font-black leading-[1.05] tracking-tight text-white mb-6">
+              Guidance — you make<br />the <span className="text-[#D4A843]">call.</span>
+            </h1>
+            <p className="text-lg text-white/50 leading-relaxed">
+              Signals are for traders who want structured trade ideas but prefer to place the trades themselves. XTL
+              gives you a clean, confirmation-based view so you can act with context, not noise.
             </p>
-
-            <div className="mt-8 grid gap-6 md:grid-cols-3">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="text-sm font-semibold">Direction & Context</div>
-                <p className="mt-2 text-sm text-white/70">
-                  A clear directional view (bullish/bearish) with context so you understand the setup.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="text-sm font-semibold">Execution Guidance</div>
-                <p className="mt-2 text-sm text-white/70">
-                  Suggested entry logic and trade management framing (not blind “buy/sell” spam).
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="text-sm font-semibold">Risk-first mindset</div>
-                <p className="mt-2 text-sm text-white/70">
-                  Signals are built to be used with risk controls. You stay in charge of sizing and stops.
-                </p>
-              </div>
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <Link href="/pricing"
+                className="rounded-xl bg-[#D4A843] px-7 py-3.5 text-center text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
+                Request access →
+              </Link>
+              <Link href="/login?next=preview"
+                className="rounded-xl border border-white/[0.12] px-7 py-3.5 text-center text-sm font-medium text-white/60 hover:border-white/25 hover:text-white transition-all">
+                View live preview
+              </Link>
             </div>
-          </div>
-
-          {/* Who it's for */}
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-8">
-              <h3 className="text-base font-semibold">Who Signals are for</h3>
-              <ul className="mt-4 space-y-2 text-sm text-white/70">
-                <li>• Traders who want AI guidance but prefer manual execution.</li>
-                <li>• Traders who are still building confidence in automation.</li>
-                <li>• Users who want to learn setups and confirm with their own analysis.</li>
-              </ul>
-            </div>
-
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-8">
-              <h3 className="text-base font-semibold">Best way to use Signals</h3>
-              <ul className="mt-4 space-y-2 text-sm text-white/70">
-                <li>• Use Signals as a shortlist, not as a guaranteed outcome.</li>
-                <li>• Apply your own risk rules (SL/TP/position size).</li>
-                <li>• Track results and evolve toward MyBots if you want repeatability.</li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Next */}
-          <div className="mt-12 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/offerings/mybots"
-              className="rounded-xl bg-white px-6 py-3 text-center text-sm font-semibold text-black hover:bg-white/90"
-            >
-              Next: MyBots →
-            </Link>
-
-            <Link
-              href="/pricing"
-              className="rounded-xl border border-white/15 px-6 py-3 text-center text-sm font-semibold text-white/90 hover:bg-white/5"
-            >
-              View Pricing →
-            </Link>
           </div>
         </section>
+
+        {/* ── WHAT YOU GET ── */}
+        <section className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="max-w-2xl">
+              <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">What you get</div>
+              <h2 className="font-display text-3xl md:text-4xl font-black tracking-tight text-white mb-5">
+                Structure, so you can execute with confidence
+              </h2>
+              <p className="text-white/40 leading-relaxed">
+                Signals suit traders who want guidance but keep the final decision. XTL presents a clean, structured
+                view of each opportunity so you know what you&apos;re acting on.
+              </p>
+            </div>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {PILLARS.map((x) => (
+                <div key={x.t} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-7 hover:border-white/[0.12] transition-colors">
+                  <div className="font-display text-base font-bold text-white mb-2">{x.t}</div>
+                  <p className="text-sm leading-relaxed text-white/50">{x.d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── WHO / HOW ── */}
+        <section className="border-t border-white/[0.06] py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-8">
+                <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-3">Who Signals are for</div>
+                <ul className="mt-2 flex flex-col gap-2.5">
+                  {[
+                    "Traders who want guidance but prefer manual execution",
+                    "Traders still building confidence in automation",
+                    "Users who want to learn setups and confirm with their own analysis",
+                  ].map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-sm text-white/50">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D4A843] flex-shrink-0 mt-1.5" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-8">
+                <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-3">Best way to use Signals</div>
+                <ul className="mt-2 flex flex-col gap-2.5">
+                  {[
+                    "Treat them as a shortlist, not a guaranteed outcome",
+                    "Apply your own risk rules (SL / TP / position size)",
+                    "Track results and move toward MyBots when you want repeatability",
+                  ].map((t) => (
+                    <li key={t} className="flex items-start gap-3 text-sm text-white/50">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#D4A843] flex-shrink-0 mt-1.5" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── NEXT / CTA ── */}
+        <section className="border-t border-white/[0.06] bg-white/[0.02] py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/pricing"
+                className="rounded-xl bg-[#D4A843] px-7 py-3.5 text-center text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
+                Request access →
+              </Link>
+              <Link href="/offerings/mybots"
+                className="rounded-xl border border-white/[0.12] px-7 py-3.5 text-center text-sm font-medium text-white/60 hover:border-white/25 hover:text-white transition-all">
+                Next: MyBots →
+              </Link>
+              <Link href="/product"
+                className="rounded-xl border border-white/[0.12] px-7 py-3.5 text-center text-sm font-medium text-white/60 hover:border-white/25 hover:text-white transition-all">
+                Product overview →
+              </Link>
+            </div>
+            <p className="mt-8 text-xs text-white/30 leading-relaxed max-w-2xl">
+              XTL is a software platform you operate — not financial advice, and not a managed account. Signals are a
+              shortlist, not a guaranteed outcome; trading carries substantial risk.{" "}
+              <Link href="/risk-disclosure" className="underline underline-offset-2 hover:text-white/60">
+                Risk disclosure
+              </Link>.
+            </p>
+          </div>
+        </section>
+
       </SiteLayout>
     </>
   );
