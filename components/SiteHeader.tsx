@@ -5,15 +5,9 @@ const itemBtn =
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2">
-      <span
-        className="flex h-8 w-8 items-center justify-center rounded-md font-display text-sm font-extrabold text-black"
-        style={{ background: "#D4A843", letterSpacing: "-0.02em" }}
-      >
-        X
-      </span>
-      <span className="font-display text-base font-bold tracking-[0.08em] text-white">
-        TRENDLAB
+    <Link href="/" className="flex items-center">
+      <span className="font-display text-xl font-black tracking-[0.12em] text-white">
+        XTL<span className="text-[#D4A843]">.</span>
       </span>
     </Link>
   );

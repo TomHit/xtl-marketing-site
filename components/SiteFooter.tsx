@@ -80,15 +80,9 @@ export default function SiteFooter() {
 
           {/* Brand block */}
           <div className="md:col-span-4">
-            <div className="flex items-center gap-2 mb-5">
-              <div
-                className="flex h-8 w-8 items-center justify-center rounded-md font-display text-sm font-extrabold text-black"
-                style={{ background: "#D4A843", letterSpacing: "-0.02em" }}
-              >
-                X
-              </div>
-              <span className="font-display text-base font-bold tracking-[0.08em] text-white">
-                TRENDLAB
+            <div className="mb-5">
+              <span className="font-display text-xl font-black tracking-[0.12em] text-white">
+                XTL<span className="text-[#D4A843]">.</span>
               </span>
             </div>
             <p className="text-sm text-white/45 leading-relaxed max-w-xs">
