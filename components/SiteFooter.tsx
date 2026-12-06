@@ -142,7 +142,7 @@ export default function SiteFooter() {
           <p className="text-xs text-white/30">
             © {YEAR} {LEGAL_ENTITY}. All rights reserved.
           </p>
-          <span className="text-xs text-white/30">Not financial advice.</span>
+          <span className="text-xs text-white/30"></span>
         </div>
 
       </div>
