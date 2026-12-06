@@ -20,14 +20,6 @@ const TRACK_RECORD = {
   pairs: "6",
 };
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   REAL TESTIMONIALS ONLY
-   Add entries ONLY from real users who have given permission to be quoted.
-   Invented quotes are both a trust-killer and a regulatory risk. Leave this
-   empty and the section shows an honest placeholder instead of fake reviews.
-   ──────────────────────────────────────────────────────────────────────────── */
-const TESTIMONIALS: { quote: string; name: string; role: string; initials: string }[] = [];
-
 function Logo() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -311,26 +303,6 @@ function PriceCard({ tier, tagline, desc, features, featured }: {
   );
 }
 
-// ─── Testimonial ──────────────────────────────────────────────────────────────
-function Testimonial({ quote, name, role, initials }: {
-  quote: string; name: string; role: string; initials: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-7">
-      <p className="text-sm text-white/50 leading-relaxed italic mb-6">&ldquo;{quote}&rdquo;</p>
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-full bg-[#D4A843]/10 border border-[#D4A843]/20 flex items-center justify-center font-display text-xs font-bold text-[#D4A843]">
-          {initials}
-        </div>
-        <div>
-          <div className="text-sm font-bold text-white font-display">{name}</div>
-          <div className="text-xs text-white/30 mt-0.5">{role}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Home() {
   return (
@@ -577,25 +549,38 @@ export default function Home() {
           </div>
         </section>
 
-        {/* REVIEWS */}
+        {/* EARLY ACCESS */}
         <section className="border-t border-white/[0.06] py-24">
           <div className="mx-auto max-w-7xl px-6">
-            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Traders using XTL</div>
-            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-14">What traders say.</h2>
-            {TESTIMONIALS.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {TESTIMONIALS.map((t, i) => (
-                  <Testimonial key={i} quote={t.quote} name={t.name} role={t.role} initials={t.initials} />
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] p-10 text-center">
-                <p className="text-sm text-white/40 leading-relaxed max-w-xl mx-auto">
-                  Real reviews from real users will appear here as we collect them, with permission.
-                  We&apos;d rather show nothing than make quotes up.
-                </p>
-              </div>
-            )}
+            <div className="font-mono text-[11px] text-[#D4A843] tracking-widest uppercase mb-4">Early access</div>
+            <h2 className="font-display text-5xl font-black text-white tracking-tight mb-5">Be among the<br />first traders.</h2>
+            <p className="text-lg text-white/40 max-w-xl mb-14 leading-relaxed">
+              XTL is in early access. We&apos;re onboarding our first group of traders and building the track record
+              and community in the open — no inflated reviews, no invented numbers. Just the platform, and a
+              front-row seat as it proves itself.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
+              {[
+                { t: "Shape the roadmap", d: "Early users get a direct line to the team and real influence on what we build next." },
+                { t: "Proof, built in public", d: "We publish the verified track record as it develops, so you can judge XTL on evidence." },
+                { t: "Get in before the crowd", d: "Access is staged and limited — joining now means priority onboarding and support." },
+              ].map((x) => (
+                <div key={x.t} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-7">
+                  <div className="font-display text-lg font-bold text-white mb-2.5">{x.t}</div>
+                  <p className="text-sm text-white/50 leading-relaxed">{x.d}</p>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link href="/contact"
+                className="rounded-xl bg-[#D4A843] px-7 py-3.5 text-center text-sm font-bold text-black hover:bg-[#E8C050] transition-all font-display">
+                Request access →
+              </Link>
+              <Link href="#how-it-works"
+                className="rounded-xl border border-white/[0.12] px-7 py-3.5 text-center text-sm font-medium text-white/60 hover:border-white/25 hover:text-white transition-all">
+                See how it works
+              </Link>
+            </div>
           </div>
         </section>
 
