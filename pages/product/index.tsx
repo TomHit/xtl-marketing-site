@@ -2,8 +2,6 @@ import Head from "next/head";
 import Link from "next/link";
 import SiteLayout from "../../components/SiteLayout";
 
-const APP_ORIGIN = "https://app.xautrendlab.com";
-
 type Item = { t: string; d: string };
 
 // ─── Overview ────────────────────────────────────────────────────────────────
@@ -174,10 +172,10 @@ export default function ProductPage() {
                 See how it works
               </Link>
             </div>
-            <a href={`${APP_ORIGIN}/login`} target="_blank" rel="noreferrer"
+            <Link href="/login?next=preview"
               className="text-xs text-white/35 hover:text-white/70 transition-colors">
-              Already have access? Log in →
-            </a>
+              View live preview →
+            </Link>
 
             <div className="mt-10 grid gap-3 sm:grid-cols-3">
               <StatChip label="Lifecycle" value="Setup → Entry → Outcome" />
