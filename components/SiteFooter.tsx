@@ -12,7 +12,7 @@ import Link from "next/link";
 const CONTACT_EMAIL = "hello@xautrendlab.com";      // TODO: real inbox
 const DISCORD_URL = "";                             // TODO: real invite link, or remove the link
 const LEGAL_ENTITY = "XauTrendLab";                 // TODO: registered company name + no., if any
-const YEAR = new Date().getFullYear();
+const YEAR = 2025;
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
@@ -142,7 +142,7 @@ export default function SiteFooter() {
           <p className="text-xs text-white/30">
             © {YEAR} {LEGAL_ENTITY}. All rights reserved.
           </p>
-          <span className="text-xs text-white/30"></span>
+          <span className="text-xs text-white/30">Not financial advice.</span>
         </div>
 
       </div>
