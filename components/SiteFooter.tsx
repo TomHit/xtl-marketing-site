@@ -39,7 +39,7 @@ const COLUMNS: { heading: string; links: FooterLink[] }[] = [
     heading: "Resources",
     links: [
       { label: "FAQ", href: "/faq" },
-      { label: "Docs", href: "/docs" }, // TODO: verify this route exists
+      // "Docs" removed — no /docs page yet. Add back when it exists.
       ...(DISCORD_URL ? [{ label: "Discord community", href: DISCORD_URL, external: true }] : []),
       { label: "Log in", href: "/login" },
     ],
@@ -142,7 +142,7 @@ export default function SiteFooter() {
           <p className="text-xs text-white/30">
             © {YEAR} {LEGAL_ENTITY}. All rights reserved.
           </p>
-          <span className="text-xs text-white/30">Not financial advice.</span>
+          <span className="text-xs text-white/30"></span>
         </div>
 
       </div>
