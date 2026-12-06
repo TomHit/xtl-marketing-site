@@ -9,7 +9,6 @@ import Link from "next/link";
      block with  <SiteFooter />  and  import SiteFooter from "./SiteFooter";
    ──────────────────────────────────────────────────────────────────────────── */
 
-const CONTACT_EMAIL = "hello@xautrendlab.com";      // TODO: real inbox
 const DISCORD_URL = "";                             // TODO: real invite link, or remove the link
 const LEGAL_ENTITY = "XauTrendLab";                 // TODO: registered company name + no., if any
 const YEAR = 2025;
@@ -92,16 +91,10 @@ export default function SiteFooter() {
                 TRENDLAB
               </span>
             </div>
-            <p className="text-sm text-white/45 leading-relaxed max-w-xs mb-6">
+            <p className="text-sm text-white/45 leading-relaxed max-w-xs">
               A confirmation-based trading platform for Gold and the major forex pairs.
               It waits for each setup to prove itself — you stay in control of the account.
             </p>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="text-sm text-white/45 hover:text-white transition-colors"
-            >
-              {CONTACT_EMAIL}
-            </a>
           </div>
 
           {/* Link columns */}
@@ -142,7 +135,7 @@ export default function SiteFooter() {
           <p className="text-xs text-white/30">
             © {YEAR} {LEGAL_ENTITY}. All rights reserved.
           </p>
-          <span className="text-xs text-white/30"></span>
+          <span className="text-xs text-white/30">Not financial advice.</span>
         </div>
 
       </div>

@@ -471,21 +471,11 @@ export default function Home() {
               Most of the money I lost early on came from entering too soon — on a wick, a feeling, a
               forming candle. XTL is the rule I wish I&apos;d had: don&apos;t touch it until it&apos;s confirmed.
             </p>
-            <p className="text-base text-white/50 leading-relaxed mb-8">
+            <p className="text-base text-white/50 leading-relaxed">
               It won&apos;t make you rich overnight, and we won&apos;t pretend otherwise. There&apos;s no martingale,
               no grid, no guaranteed-return claim. It&apos;s a discipline-first platform — it does the waiting that&apos;s
               hard to do by hand, and it shows you exactly why it did or didn&apos;t take a trade.
             </p>
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.1] flex items-center justify-center font-display text-xs font-bold text-white/40">
-                {/* founder initials / photo */}
-                —
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white font-display">Founder name</div>
-                <div className="text-xs text-white/30 mt-0.5">Founder, XauTrendLab</div>
-              </div>
-            </div>
           </div>
         </section>
 
